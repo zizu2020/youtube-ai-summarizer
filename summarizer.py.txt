@@ -1,0 +1,33 @@
+from youtube_transcript_api import YouTubeTranscriptApi
+from openai import OpenAI
+
+# Replace with your OpenAI API key
+client = OpenAI(api_key="YOUR_API_KEY")
+
+url = input("Enter YouTube URL: ")
+
+# Extract video ID
+video_id = url.split("v=")[1]
+
+# Get transcript
+transcript = YouTubeTranscriptApi.get_transcript(video_id)
+text = " ".join([t["text"] for t in transcript])
+
+prompt = f"""
+Summarize this YouTube video.
+
+Provide:
+- 5 bullet point summary
+- 3 key insights
+- 1 sentence takeaway
+
+Transcript:
+{text}
+"""
+
+response = client.responses.create(
+    model="gpt-4.1-mini",
+    input=prompt
+)
+
+print(response.output_text)
